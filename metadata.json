@@ -1,0 +1,6 @@
+{
+  "name": "ResellerHub BD",
+  "description": "A comprehensive reseller platform in Bangladesh supporting direct wholesale sourcing, registration, interactive dashboard, product detail analysis, and AI demand predictions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

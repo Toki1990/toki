@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "ForumThread": {
+      "title": "Forum Thread",
+      "description": "A community forum discussion thread posted by a user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the thread" },
+        "title": { "type": "string", "maxLength": 150, "description": "Title of the thread" },
+        "content": { "type": "string", "maxLength": 3000, "description": "Detailed text content of the thread" },
+        "author": { "type": "string", "maxLength": 100, "description": "Author display name" },
+        "avatar": { "type": "string", "description": "URL of the author's avatar image" },
+        "date": { "type": "string", "description": "Formatted date string" },
+        "upvotes": { "type": "integer", "description": "Number of upvotes received" },
+        "repliesCount": { "type": "integer", "description": "Number of replies" },
+        "category": { "type": "string", "maxLength": 50, "description": "Category tag of the discussion" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "title", "content", "author", "category"]
+    },
+    "ForumReply": {
+      "title": "Forum Reply",
+      "description": "A reply comment left by a user under a specific forum thread",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the reply" },
+        "content": { "type": "string", "maxLength": 1000, "description": "Text content of the reply" },
+        "author": { "type": "string", "maxLength": 100, "description": "Author display name" },
+        "avatar": { "type": "string", "description": "URL of the author's avatar image" },
+        "date": { "type": "string", "description": "Formatted date string" },
+        "upvotes": { "type": "integer", "description": "Number of upvotes received" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "content", "author"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A wholesale product available in the marketplace",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID of the product" },
+        "name": { "type": "string", "maxLength": 150, "description": "Name of the product" },
+        "image": { "type": "string", "description": "URL of the product image" },
+        "category": { "type": "string", "description": "Category of the product" },
+        "wholesalePrice": { "type": "integer", "description": "Wholesale cost per item" },
+        "retailPrice": { "type": "integer", "description": "Recommended retail price per item" },
+        "moq": { "type": "integer", "description": "Minimum Order Quantity" },
+        "profit": { "type": "integer", "description": "Calculated profit margin per item" },
+        "rating": { "type": "number", "description": "Product rating" },
+        "salesCount": { "type": "integer", "description": "Number of times ordered" },
+        "demandScore": { "type": "integer", "description": "Demand level score (0-100)" },
+        "description": { "type": "string", "maxLength": 1500, "description": "Detailed description of the product" },
+        "specs": { "type": "object", "description": "Key-value pair specifications" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "name", "wholesalePrice", "retailPrice", "moq"]
+    },
+    "OrderRecord": {
+      "title": "Order Record",
+      "description": "A wholesale order placed by a reseller",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique order ID" },
+        "product": { "type": "string", "description": "Summary name of ordered item(s)" },
+        "quantity": { "type": "integer", "description": "Total quantity ordered" },
+        "totalWholesale": { "type": "integer", "description": "Total wholesale cost" },
+        "totalRetail": { "type": "integer", "description": "Total customer retail price" },
+        "status": { "type": "string", "description": "Current order status" },
+        "date": { "type": "string", "description": "Formatted order date" },
+        "trackingStep": { "type": "integer", "description": "Current tracking progress step" },
+        "shippingAddress": { "type": "string", "maxLength": 500, "description": "Shipping address for the order" },
+        "recipientPhone": { "type": "string", "maxLength": 20, "description": "Recipient contact phone number" },
+        "trackingTimeline": { "type": "array", "description": "List of milestones in delivery" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "product", "quantity", "totalWholesale", "totalRetail", "status"]
+    },
+    "RegistrationState": {
+      "title": "Registration State",
+      "description": "Reseller registration onboarding and credentials info",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 100, "description": "Reseller's full name" },
+        "dob": { "type": "string", "description": "Date of birth" },
+        "address": { "type": "string", "maxLength": 500, "description": "Permanent/Business address" },
+        "phone": { "type": "string", "maxLength": 20, "description": "Contact phone number" },
+        "isRegistered": { "type": "boolean", "description": "True if registration flow is completed" },
+        "isPendingApproval": { "type": "boolean", "description": "True if pending NID verification" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
+      },
+      "required": ["fullName", "phone", "isRegistered"]
+    }
+  },
+  "firestore": {
+    "/forum_threads/{threadId}": {
+      "schema": "ForumThread",
+      "description": "Collection of forum threads"
+    },
+    "/forum_threads/{threadId}/replies/{replyId}": {
+      "schema": "ForumReply",
+      "description": "Collection of replies for a thread"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Available products catalog"
+    },
+    "/orders/{orderId}": {
+      "schema": "OrderRecord",
+      "description": "Reseller wholesale orders"
+    },
+    "/registrations/{registrationId}": {
+      "schema": "RegistrationState",
+      "description": "Registered reseller profile"
+    }
+  }
+}

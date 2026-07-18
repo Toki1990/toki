@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    
+    function incoming() { 
+      return request.resource.data; 
+    }
+    
+    function existing() { 
+      return resource.data; 
+    }
+
+    // Entity validation functions
+    function isValidThread(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.content is string && data.content.size() <= 4000
+        && data.author is string && data.author.size() <= 150
+        && data.category is string && data.category.size() <= 100;
+    }
+
+    function isValidReply(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.content is string && data.content.size() <= 2000
+        && data.author is string && data.author.size() <= 150;
+    }
+
+    function isValidProduct(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.wholesalePrice is number
+        && data.retailPrice is number
+        && data.moq is number;
+    }
+
+    function isValidOrder(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.product is string && data.product.size() <= 500
+        && data.quantity is number
+        && data.totalWholesale is number
+        && data.totalRetail is number
+        && data.status is string && data.status.size() <= 100;
+    }
+
+    function isValidRegistration(data) {
+      return data.fullName is string && data.fullName.size() <= 200
+        && data.phone is string && data.phone.size() <= 50;
+    }
+
+    // Default deny rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Forum threads
+    match /forum_threads/{threadId} {
+      allow read: if true;
+      allow create: if isValidId(threadId) && isValidThread(incoming());
+      allow update: if isValidId(threadId) && isValidThread(incoming());
+      allow delete: if true;
+
+      // Nested replies subcollection
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create: if isValidId(replyId) && isValidReply(incoming());
+        allow update: if isValidId(replyId) && isValidReply(incoming());
+        allow delete: if true;
+      }
+    }
+
+    // Products catalog
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isValidId(productId) && isValidProduct(incoming());
+      allow update: if isValidId(productId) && isValidProduct(incoming());
+      allow delete: if true;
+    }
+
+    // Orders records
+    match /orders/{orderId} {
+      allow read: if true;
+      allow create: if isValidId(orderId) && isValidOrder(incoming());
+      allow update: if isValidId(orderId) && isValidOrder(incoming());
+      allow delete: if true;
+    }
+
+    // Registrations records
+    match /registrations/{registrationId} {
+      allow read: if true;
+      allow create: if isValidId(registrationId) && isValidRegistration(incoming());
+      allow update: if isValidId(registrationId) && isValidRegistration(incoming());
+      allow delete: if true;
+    }
+  }
+}
